@@ -1,0 +1,84 @@
+import { Coins, Menu, X } from "lucide-react";
+import { useState } from "react";
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+      <div className="container px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <a href="/" className="flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-money">
+              <Coins className="h-5 w-5 text-primary-foreground" />
+            </div>
+            <span className="text-xl font-bold text-foreground">EarnHub</span>
+          </a>
+
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-8 md:flex">
+            <a href="#offers" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Offers
+            </a>
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Cara Kerja
+            </a>
+            <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              FAQ
+            </a>
+            <a href="#offers" className="btn-earn text-sm px-5 py-2">
+              Mulai Sekarang
+            </a>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted md:hidden"
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Mobile Navigation */}
+        {isOpen && (
+          <div className="border-t border-border py-4 md:hidden">
+            <div className="flex flex-col gap-4">
+              <a 
+                href="#offers" 
+                className="text-sm text-muted-foreground hover:text-foreground"
+                onClick={() => setIsOpen(false)}
+              >
+                Offers
+              </a>
+              <a 
+                href="#" 
+                className="text-sm text-muted-foreground hover:text-foreground"
+                onClick={() => setIsOpen(false)}
+              >
+                Cara Kerja
+              </a>
+              <a 
+                href="#" 
+                className="text-sm text-muted-foreground hover:text-foreground"
+                onClick={() => setIsOpen(false)}
+              >
+                FAQ
+              </a>
+              <a 
+                href="#offers" 
+                className="btn-earn text-sm text-center"
+                onClick={() => setIsOpen(false)}
+              >
+                Mulai Sekarang
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
