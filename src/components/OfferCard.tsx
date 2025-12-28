@@ -1,4 +1,7 @@
 import { Smartphone, Monitor, DollarSign, MapPin, ExternalLink } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useUserOffers } from "@/hooks/useUserOffers";
+import { toast } from "sonner";
 import type { Offer } from "@/types/offer";
 
 interface OfferCardProps {
@@ -7,6 +10,24 @@ interface OfferCardProps {
 }
 
 const OfferCard = ({ offer, index }: OfferCardProps) => {
+  const { user } = useAuth();
+  const { addOffer } = useUserOffers(user?.id);
+
+  const handleOfferClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (user) {
+      try {
+        await addOffer.mutateAsync({
+          offerId: offer.offerid,
+          payout: parseFloat(offer.payout),
+        });
+        toast.success("Offer ditambahkan ke dashboard!");
+      } catch (error) {
+        console.error("Error tracking offer:", error);
+        // Still allow navigation even if tracking fails
+      }
+    }
+    // If not logged in, just navigate normally
+  };
   const getDeviceIcon = (device: string) => {
     if (device.toLowerCase().includes("android") || device.toLowerCase().includes("iphone")) {
       return <Smartphone className="h-3.5 w-3.5" />;
@@ -87,6 +108,7 @@ const OfferCard = ({ offer, index }: OfferCardProps) => {
           target="_blank" 
           rel="noopener noreferrer"
           className="btn-earn w-full"
+          onClick={handleOfferClick}
         >
           <span>Dapatkan ${offer.payout}</span>
           <ExternalLink className="h-4 w-4" />

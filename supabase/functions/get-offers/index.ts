@@ -1,181 +1,238 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import express from "express";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-// Sample data berdasarkan contoh response yang diberikan
-const sampleOffers = [
-  {
-    offerid: 9164,
-    name: "Final Fantasy XV - CPE tutorial (Android, Free, INCENT, US, 156MB, 5.0)",
-    name_short: "Final Fantasy XV",
-    description: "Be the hero of your own Final Fantasy XV adventure in the brand new mobile strategy game!",
-    adcopy: "Download, install and complete the tutorial to unlock this content.",
-    picture: "https://media.go2speed.org/brand/files/ogmobi/9164/thumbnails_100/Final.Fantasy.Animated.gif",
-    payout: "0.39",
-    country: "US",
-    device: "Android",
-    link: "http://jump.ogtrk.net/aff_c?aff_id=1026&offer_id=9164",
-    epc: "0.16220"
-  },
-  {
-    offerid: 2993,
-    name: "Castle Clash - (Android, Free, INCENT, US, 113M)",
-    name_short: "Castle Clash",
-    description: "Build and battle your way to glory in Castle Clash! With over 100 million clashers worldwide!",
-    adcopy: "Download and install this app then run it for 30 seconds to unlock this content.",
-    picture: "https://media.go2speed.org/brand/files/ogmobi/2993/thumbnails_100/20171005125303-castleclashbravesquadsnew.png",
-    payout: "0.34",
-    country: "US",
-    device: "Android",
-    link: "http://jump.ogtrk.net/aff_c?aff_id=1026&offer_id=2993",
-    epc: "0.14296"
-  },
-  {
-    offerid: 15696,
-    name: "AliExpress - (Android, Free, INCENT, UK,ES,RU,NL,US,CZ,IT,FR,DE, 9M)",
-    name_short: "AliExpress",
-    description: "Shop everything in one place, at one time! Thousands of brands and millions of products.",
-    adcopy: "Download and install this app, then run it for 30 seconds to unlock this content.",
-    picture: "https://media.go2speed.org/brand/files/ogmobi/15696/thumbnails_100/thumbnail-3348293455ab55884094838.07934089.png",
-    payout: "0.22",
-    country: "CZ,FR,DE,IT,NL,RU,ES,UK,US",
-    device: "Android",
-    link: "http://jump.ogtrk.net/aff_c?aff_id=1026&offer_id=15696",
-    epc: "0.14196"
-  },
-  {
-    offerid: 5930,
-    name: "AppMatch Survey - Incent, UK/CA, Dynamic Payout!",
-    name_short: "AppMatch Survey",
-    description: "Match your interests to the best apps available!",
-    adcopy: "Match your interests to the best apps available and unlock your content!",
-    picture: "https://media.go2speed.org/brand/files/ogmobi/5930/thumbnails_100/mobilesurvey.png",
-    payout: "0.28",
-    country: "AU,CA,UK,US",
-    device: "iPhone,Android",
-    link: "http://jump.ogtrk.net/aff_c?aff_id=1026&offer_id=5930",
-    epc: "0.11598"
-  },
-  {
-    offerid: 10001,
-    name: "TikTok - (Android, Free, INCENT, Worldwide)",
-    name_short: "TikTok",
-    description: "Create and share short videos with millions of users worldwide!",
-    adcopy: "Download TikTok and watch 5 videos to unlock this content.",
-    picture: "https://sf16-scmcdn-sg.ibytedtos.com/goofy/tiktok/web/node/_next/static/images/logo-7328701c910ebbccb5670085d243fc12.svg",
-    payout: "0.45",
-    country: "US,UK,CA,AU",
-    device: "Android",
-    link: "#",
-    epc: "0.18500"
-  },
-  {
-    offerid: 10002,
-    name: "Candy Crush Saga - (iPhone, Free, INCENT, US)",
-    name_short: "Candy Crush Saga",
-    description: "Switch and match your way through hundreds of sweet levels!",
-    adcopy: "Download and complete level 10 to unlock this content.",
-    picture: "https://play-lh.googleusercontent.com/TgVlAf00CtOHwv0ql8JGwYl4J1jX_lNHQ3R-M3WQ3tZkLGD9yGc2Q7IYQvlvFkgR_Q=w240-h480-rw",
-    payout: "0.55",
-    country: "US",
-    device: "iPhone",
-    link: "#",
-    epc: "0.22100"
-  },
-  {
-    offerid: 10003,
-    name: "Shopee - (Android, Free, INCENT, ID,MY,SG,TH,VN,PH)",
-    name_short: "Shopee",
-    description: "Shop the latest trends at unbeatable prices!",
-    adcopy: "Download Shopee and make your first purchase to unlock rewards.",
-    picture: "https://cf.shopee.co.id/file/9dba12240d7b8e3c4b5a9d1e2f3c4b5a",
-    payout: "0.65",
-    country: "ID,MY,SG,TH,VN,PH",
-    device: "Android",
-    link: "#",
-    epc: "0.25000"
-  },
-  {
-    offerid: 10004,
-    name: "Spotify Premium Trial - (iPhone/Android, Free, INCENT, US,UK,DE)",
-    name_short: "Spotify Premium",
-    description: "Get unlimited music streaming with no ads!",
-    adcopy: "Sign up for Spotify Premium free trial to unlock this content.",
-    picture: "https://storage.googleapis.com/pr-newsroom-wp/1/2018/11/Spotify_Logo_RGB_Green.png",
-    payout: "0.85",
-    country: "US,UK,DE",
-    device: "iPhone,Android",
-    link: "#",
-    epc: "0.32000"
-  }
-];
+app.use((req, res, next) => {
+  Object.entries(corsHeaders).forEach(([k, v]) => res.setHeader(k, v));
+  if (req.method === "OPTIONS") return res.sendStatus(200);
+  next();
+});
 
-serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+// Konfigurasi API
+const APPLOCKED_ENDPOINT = "https://applocked.org/api/v2";
+
+// Konfigurasi Affiliate IDs (opsional, untuk validasi jika aff_id diberikan)
+const AFF_IDS = {
+  abx2sw: "abx2sw",
+  pcng2s2: "pcng2s2",
+};
+
+/* =======================
+   HELPER FUNCTIONS
+======================= */
+
+/**
+ * Ambil IP client yang real, bukan localhost
+ */
+async function getClientIp(req: express.Request): Promise<string> {
+  // Cek X-Forwarded-For header (jika ada proxy/load balancer)
+  const xForwardedFor = req.headers["x-forwarded-for"];
+  if (xForwardedFor) {
+    const ip = Array.isArray(xForwardedFor)
+      ? xForwardedFor[0]
+      : xForwardedFor.split(",")[0].trim();
+    if (ip) return ip;
   }
 
-  try {
-    const apiToken = Deno.env.get('OFFERS_API_TOKEN');
-    
-    if (!apiToken) {
-      console.error('OFFERS_API_TOKEN is not set');
-      throw new Error('API token not configured');
-    }
+  // Cek X-Real-IP header (jika ada reverse proxy seperti nginx)
+  const xRealIp = req.headers["x-real-ip"];
+  if (xRealIp) {
+    return Array.isArray(xRealIp) ? xRealIp[0] : xRealIp;
+  }
 
-    console.log('Fetching offers from API...');
+  // Gunakan remote address
+  let ip = req.socket.remoteAddress || "127.0.0.1";
 
-    // Try to fetch from the actual API
+  // Jika localhost saat development, ambil IP publik dari service eksternal
+  if (
+    ip === "127.0.0.1" ||
+    ip === "::1" ||
+    ip.startsWith("192.168.") ||
+    ip.startsWith("10.")
+  ) {
     try {
-      const response = await fetch('https://petflix21.blogspot.com/api/v2', {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${apiToken}`,
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("https://api.ipify.org?format=json", {
+        signal: AbortSignal.timeout(5000),
       });
-
       if (response.ok) {
         const data = await response.json();
-        if (data.success && data.offers) {
-          console.log('Successfully fetched offers from API:', data.offers.length, 'offers');
-          return new Response(JSON.stringify(data), {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
-        }
+        if (data.ip) return data.ip;
       }
-      
-      console.log('API not available, using sample data');
-    } catch (apiError) {
-      console.log('API fetch failed, using sample data:', apiError);
+    } catch {
+      // Fallback ke IP lokal jika gagal
+    }
+  }
+
+  return ip;
+}
+
+/* =======================
+   ROUTE
+======================= */
+
+/**
+ * GET /offers
+ * 
+ * Endpoint untuk mengambil offers dari Applocked API
+ * 
+ * Query Parameters (semua optional kecuali yang disebutkan):
+ * - aff_id: Optional - Affiliate ID (abx2sw atau pcng2s2)
+ * - ctype: Optional String - Bitwise flag untuk filter tipe offer
+ *   1 = CPI
+ *   2 = CPA
+ *   4 = PIN
+ *   8 = VID
+ *   Example: 12 = 4 (PIN) + 8 (VID)
+ *   Note: Does not have any effect if device is desktop
+ *   If not included, API will return all offer types
+ * - max: Optional Integer - Maximum number of offers to return
+ * - min: Optional Integer - Minimum number of offers to return
+ *   Note: Setting this may cause blocked offers to show if not enough unblocked offers available
+ * - aff_sub4: Optional String - Additional data for advanced users
+ * - aff_sub5: Optional String - Additional data for advanced users
+ * 
+ * Note: IP dan User Agent akan otomatis diambil dari request headers
+ */
+app.get("/offers", async (req, res) => {
+  try {
+    const apiToken = process.env.OFFERS_API_TOKEN;
+
+    if (!apiToken) {
+      return res.json({
+        success: true,
+        error: "API token missing, using sample data",
+        offers: null,
+      });
     }
 
-    // Return sample data if API is not available
-    const sampleResponse = {
-      success: true,
-      error: null,
-      offers: sampleOffers
-    };
+    // Ambil aff_id jika ada (opsional)
+    const affId = req.query.aff_id as string | undefined;
 
-    console.log('Returning sample offers:', sampleOffers.length, 'offers');
+    // Validasi aff_id hanya jika diberikan
+    if (affId && !(affId in AFF_IDS)) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid aff_id. Available: ${Object.keys(AFF_IDS).join(", ")}`,
+      });
+    }
 
-    return new Response(JSON.stringify(sampleResponse), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    // Ambil IP dan User Agent otomatis dari request
+    const clientIp = await getClientIp(req);
+    const userAgent =
+      req.headers["user-agent"] ||
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
+
+    // Validasi parameter wajib
+    if (!clientIp) {
+      return res.status(400).json({
+        success: false,
+        error: "IP address is required",
+      });
+    }
+
+    if (!userAgent) {
+      return res.status(400).json({
+        success: false,
+        error: "User agent is required",
+      });
+    }
+
+    // Siapkan parameter untuk Applocked API
+    const params = new URLSearchParams({
+      ip: clientIp,
+      user_agent: userAgent,
     });
-  } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Error in get-offers:', errorMessage);
-    return new Response(JSON.stringify({ 
-      success: false, 
-      error: errorMessage,
-      offers: [] 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+
+    // Tambahkan aff_id jika diberikan
+    if (affId) {
+      params.append("aff_id", affId);
+    }
+
+    // Tambahkan parameter optional jika ada
+    // ctype: Optional String - Bitwise flag (1=CPI, 2=CPA, 4=PIN, 8=VID)
+    //        Example: 12 = 4 (PIN) + 8 (VID)
+    //        Note: Does not have any effect if device is desktop
+    // max: Optional Integer - Maximum number of offers to return
+    // min: Optional Integer - Minimum number of offers to return
+    //      Note: Setting this may cause blocked offers to show if not enough unblocked offers available
+    // aff_sub4, aff_sub5: Optional String - Additional data for advanced users
+    const optionalParams = ["ctype", "max", "min", "aff_sub4", "aff_sub5"];
+    optionalParams.forEach((param) => {
+      const value = req.query[param];
+      if (value) {
+        params.append(param, String(value));
+      }
+    });
+
+    // Buat URL lengkap
+    const apiUrl = `${APPLOCKED_ENDPOINT}?${params.toString()}`;
+
+    // Lakukan request ke Applocked API
+    const response = await fetch(apiUrl, {
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+
+    const text = await response.text();
+
+    // Check for error
+    if (!response.ok) {
+      return res.status(response.status).json({
+        success: false,
+        error: `Applocked API returned status code ${response.status}`,
+      });
+    }
+
+    // Parse JSON response
+    const data = JSON.parse(text);
+
+    // Tambahkan aff_id ke response untuk tracking (jika ada)
+    if (data.success && Array.isArray(data.offers)) {
+      if (affId) {
+        data.aff_id = affId;
+      }
+      data.total_offers = data.offers.length;
+    }
+
+    // Return response
+    return res.json(data);
+  } catch (err) {
+    console.error("Error fetching offers:", err);
+
+    // Handle timeout
+    if (err instanceof Error && err.name === "TimeoutError") {
+      return res.status(504).json({
+        success: false,
+        error: "Request timeout",
+      });
+    }
+
+    // Fallback to sample data
+    return res.json({
+      success: true,
+      error: err instanceof Error ? err.message : "Fallback to sample data",
+      offers: null,
     });
   }
+});
+
+/* =======================
+   START SERVER
+======================= */
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

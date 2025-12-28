@@ -15,5 +15,9 @@ export interface Offer {
 export interface OffersResponse {
   success: boolean;
   error: string | null;
-  offers: Offer[];
+  offers: Offer[] | null;
+  /** Affiliate ID used in the request (if provided) */
+  aff_id?: string;
+  /** Total number of offers returned */
+  total_offers?: number;
 }

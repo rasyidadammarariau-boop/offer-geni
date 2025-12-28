@@ -14,7 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      user_offers: {
+        Row: {
+          id: string
+          user_id: string
+          offer_id: number
+          status: "pending" | "completed" | "rejected"
+          payout: number | string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          offer_id: number
+          status?: "pending" | "completed" | "rejected"
+          payout: number | string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          offer_id?: number
+          status?: "pending" | "completed" | "rejected"
+          payout?: number | string
+          created_at?: string
+          updated_at?: string
+        }
+      }
     }
     Views: {
       [_ in never]: never
